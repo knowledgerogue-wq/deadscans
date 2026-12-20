@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>DeadScans</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Read manga, manhwa and manhua on DeadScans.">
+<meta name="theme-color" content="#0b0a0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23e3001b'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='38' fill='white' font-family='serif'%3E%E6%AD%BB%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f5f3ee;--fg:#16151b;--card:#ffffffcc;--solid:#fff;--line:#16151b1a;--red:#d3191f;--mute:#16151b8c;--glass:#f5f3eeb8;--sh:0 1px 2px #0001,0 12px 32px -12px #0003;--ease:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.34,1.56,.64,1);--f:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Songti SC",Georgia,"Times New Roman",serif;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0a0f;--fg:#f5f3ee;--card:#1a1822cc;--solid:#1a1822;--line:#f5f3ee1a;--red:#ff4040;--mute:#f5f3ee8c;--glass:#0b0a0fb3;--sh:0 1px 2px #0006,0 16px 40px -12px #000c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0a0f;--fg:#f5f3ee;--card:#1a1822cc;--solid:#1a1822;--line:#f5f3ee1a;--red:#ff4040;--mute:#f5f3ee8c;--glass:#0b0a0fb3;--sh:0 1px 2px #0006,0 16px 40px -12px #000c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--ui);min-height:100vh;transition:background .5s var(--ease),color .5s var(--ease)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60vw 40vh at 85% -5%,#d3191f24,transparent 70%),repeating-linear-gradient(135deg,transparent 0 26px,var(--line) 26px 27px)}
+#prog{position:fixed;top:env(safe-area-inset-top,0px);left:0;height:3px;width:0;background:var(--red);z-index:20;transition:width .1s linear}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:flex;align-items:center;gap:14px;padding:16px 5vw;transition:background .4s,box-shadow .4s,padding .4s var(--ease)}
+header.s{background:var(--glass);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);box-shadow:0 1px 0 var(--line);padding-top:10px;padding-bottom:10px}
+.reading header{display:none}
+.logo{font-family:var(--f);font-weight:800;font-size:clamp(24px,4.5vw,34px);letter-spacing:.02em;cursor:pointer;line-height:1;transition:transform .4s var(--spring)}
+.logo:active{transform:scale(.94)}
+.logo b{color:var(--red)}
+.logo small{display:block;font-family:var(--ui);font-weight:500;font-size:10px;letter-spacing:.45em;color:var(--mute);margin-top:5px}
+nav{margin-left:auto;display:flex;gap:8px}
+button{font:inherit;font-weight:600;font-size:14px;background:var(--fg);color:var(--bg);border:0;border-radius:999px;padding:10px 20px;cursor:pointer;transition:transform .35s var(--spring),opacity .3s,background .3s,box-shadow .3s}
+button:hover{transform:scale(1.04)}button:active{transform:scale(.95)}
+button.red{background:var(--red);color:#fff;box-shadow:0 8px 20px -8px var(--red)}
+button.ghost{background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+button.sm{padding:6px 14px;font-size:12px}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+main{max-width:1180px;margin:0 auto;padding:10px 5vw 120px}
+.rise{animation:rise .8s var(--ease) backwards;animation-delay:calc(var(--i,0)*55ms)}
+.rv{opacity:0}.rv.rvin{opacity:1;animation:rise .85s var(--ease) backwards;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+.hero0{padding:6vh 0 3vh}
+.hero0 h1{font-family:var(--f);font-weight:800;font-size:clamp(44px,11vw,120px);line-height:.95;margin:0;letter-spacing:-.02em}
+.hero0 h1 em{font-style:normal;color:var(--red)}
+.hero0 p{color:var(--mute);font-size:clamp(15px,2vw,19px);margin:14px 0 22px;max-width:46ch}
+.search{max-width:440px}
+.search input{padding:14px 20px;border-radius:999px;background:var(--card);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .3s,transform .4s var(--ease)}
+.search input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--red),0 10px 30px -10px var(--red);transform:scale(1.02)}
+.seg{display:inline-flex;gap:2px;padding:4px;margin-top:16px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);backdrop-filter:blur(14px);max-width:100%;overflow-x:auto}
+.seg button{background:transparent;color:var(--mute);padding:8px 16px;box-shadow:none}
+.seg button.on{background:var(--fg);color:var(--bg)}
+input,select,textarea{font:inherit;padding:12px 14px;background:var(--solid);color:var(--fg);border:0;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);width:100%}
+input:focus,select:focus,textarea:focus{outline:0;box-shadow:inset 0 0 0 2px var(--red)}
+h2{font-family:var(--f);font-size:clamp(22px,3.5vw,32px);margin:34px 0 18px;display:flex;align-items:center;gap:12px}
+h2::before{content:"";width:6px;height:1em;background:var(--red);border-radius:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:24px}
+.card{position:relative;background:var(--card);border-radius:22px;overflow:hidden;cursor:pointer;box-shadow:var(--sh);transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
+.card:hover{transform:translateY(-8px) scale(1.025);box-shadow:0 24px 50px -16px #0006,0 0 0 2px var(--red)}
+.card:active{transform:scale(.97);transition-duration:.2s}
+.card .im{position:relative;overflow:hidden;aspect-ratio:3/4;background:var(--line)}
+.card .im img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s var(--ease),opacity .6s}
+.card:hover .im img{transform:scale(1.08)}
+.card .t{padding:12px 14px 2px;font-weight:700;font-size:15px;line-height:1.25}
+.card .n{padding:0 14px 14px;color:var(--mute);font-size:12px}
+.bd{position:absolute;left:10px;bottom:10px;padding:4px 10px;border-radius:999px;background:#000a;color:#fff;font-size:11px;font-weight:600;letter-spacing:.08em;backdrop-filter:blur(8px)}
+.x{position:absolute;top:10px;right:10px;z-index:2;width:30px;height:30px;padding:0;border-radius:50%;background:#000b;color:#fff;opacity:0}
+.card:hover .x{opacity:1}
+@media (hover:none){.x{opacity:1}}
+.fade{opacity:0}.fade.in{opacity:1}
+.ph{width:100%;height:100%;display:grid;place-items:center;font-family:var(--f);font-size:48px;color:var(--mute)}
+.sk{aspect-ratio:3/4.6;border-radius:22px;background:linear-gradient(100deg,var(--line) 30%,#fff3 50%,var(--line) 70%) 0 0/200% 100%;animation:sh 1.4s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.hero{position:relative;display:flex;gap:32px;flex-wrap:wrap;padding:28px;margin-top:10px;border-radius:32px;overflow:hidden;background:var(--card);box-shadow:var(--sh)}
+.hero .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(32px);opacity:.35;z-index:0;transform:translateZ(0) scale(1.2)}
+.hero>*{position:relative;z-index:1}
+.hero .cv{width:230px;aspect-ratio:3/4;border-radius:20px;overflow:hidden;box-shadow:0 24px 50px -14px #000a;background:var(--line);transform:rotate(-2deg);transition:transform .7s var(--spring)}
+.hero .cv:hover{transform:rotate(0) scale(1.04)}
+.hero .cv img{width:100%;height:100%;object-fit:cover;display:block}
+.hero h1{font-family:var(--f);font-size:clamp(28px,5vw,48px);margin:6px 0 10px;line-height:1.05}
+.hero p{max-width:58ch;line-height:1.7;color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px;background:var(--card);border-radius:18px;margin-bottom:10px;cursor:pointer;font-weight:600;box-shadow:inset 0 0 0 1px var(--line);transition:transform .5s var(--ease),box-shadow .4s,color .3s}
+.ch:hover{transform:translateX(8px);box-shadow:inset 0 0 0 2px var(--red);color:var(--red)}
+.ch:active{transform:scale(.98)}
+.ch span{color:var(--mute);font-weight:400;font-size:13px;margin-left:auto}
+.panel{background:var(--card);backdrop-filter:blur(20px);border-radius:26px;padding:24px;margin:18px 0;display:grid;gap:12px;max-width:620px;box-shadow:var(--sh)}
+.panel h3{margin:0;font-family:var(--f);color:var(--red);font-size:22px}
+label{font-size:12px;color:var(--mute);letter-spacing:.12em;font-weight:600}
+.pb{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.pb i{display:block;height:100%;width:0;background:var(--red);border-radius:3px;transition:width .4s var(--ease)}
+.stamp{font-size:11px;color:var(--mute);letter-spacing:.35em;margin:6px 0 0;font-weight:600}
+.msg{padding:44px;border-radius:26px;text-align:center;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line);background:var(--card)}
+.reader{max-width:var(--rw,820px);margin:0 auto;padding-top:70px;min-height:100vh}
+.rtop{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:12;display:flex;align-items:center;gap:10px;padding:10px 4vw;background:var(--glass);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);box-shadow:0 1px 0 var(--line)}
+.rt-t{flex:1;font-weight:600;font-size:14px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctitle{font-family:var(--f);font-weight:800;font-size:20px;text-align:center;margin:26px 0 14px}
+.pg{min-height:320px;background:var(--line);margin-bottom:2px;content-visibility:auto;contain-intrinsic-size:auto 900px}
+.pg.ok{min-height:0;background:none}
+.pg img{display:block;width:100%;height:auto;transition:opacity .7s var(--ease)}
+.endbar{margin:28px 12px 60px;padding:26px;border-radius:26px;background:var(--card);box-shadow:var(--sh);text-align:center;display:grid;gap:12px;justify-items:center;font-weight:600}
+.endbar .row{justify-content:center;margin-top:0}
+.sent{height:1px}
+.pill{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:6px;padding:8px;border-radius:999px;background:var(--glass);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);box-shadow:var(--sh),inset 0 0 0 1px var(--line);z-index:9;transition:transform .6s var(--spring),opacity .35s}
+.pill.hide{transform:translate(-50%,180%);opacity:0;pointer-events:none}
+.ov{position:fixed;inset:0;z-index:40;background:#0007;backdrop-filter:blur(6px);display:grid;place-items:center;animation:fi .3s both}
+@keyframes fi{from{opacity:0}}
+.sheet{width:min(420px,90vw);background:var(--solid);border-radius:28px;padding:26px;box-shadow:var(--sh);animation:rise .6s var(--spring) both;display:grid;gap:18px}
+.sheet h3{margin:0;font-family:var(--f);font-size:24px}
+.set{display:flex;gap:16px;align-items:center;justify-content:space-between}
+.set small{display:block;color:var(--mute);margin-top:4px;line-height:1.4}
+.sw{width:52px;height:32px;padding:0;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .3s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .4s var(--spring);box-shadow:0 2px 6px #0004}
+.sw.on{background:#34c759}.sw.on::after{transform:translateX(20px)}.sw:hover{transform:none}
+.legal{max-width:720px;margin:0 auto;padding-top:20px}.legal h1{font-family:var(--f);font-size:clamp(32px,6vw,52px);margin:10px 0 6px}.legal h3{font-family:var(--f);font-size:20px;margin:28px 0 8px}.legal p{line-height:1.75;color:var(--mute);margin:0 0 10px}
+footer{max-width:1180px;margin:0 auto;padding:30px 5vw 60px;display:flex;gap:20px;flex-wrap:wrap;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}footer a{color:inherit;cursor:pointer;transition:color .3s}footer a:hover{color:var(--red)}.reading footer{display:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.hero0{position:relative}.hero0::after{content:"怪";position:absolute;right:2vw;top:-2vh;font-family:var(--f);font-size:clamp(120px,28vw,340px);color:var(--red);opacity:.08;line-height:1;pointer-events:none;will-change:transform;animation:fl 9s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translateY(18px) rotate(3deg)}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:var(--ease)}
+.warn{padding:14px 18px;border-radius:16px;background:#d3191f22;font-size:14px;margin:18px 0}
+#toasts{position:fixed;top:calc(78px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:50;display:grid;gap:8px;justify-items:center}
+.toast{background:var(--fg);color:var(--bg);padding:11px 20px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:var(--sh);animation:rise .6s var(--spring) backwards;transition:opacity .4s,transform .4s}
+.toast.out{opacity:0;transform:translateY(-12px)}
+@media (prefers-reduced-motion:reduce){.hero0::after,.sk,.tart,.seal::after,.band::after,.hero0 h1 em{animation:none!important}*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+@media (max-width:560px){.hero{padding:20px}.hero .cv{width:100%;transform:none}.grid{gap:14px;grid-template-columns:repeat(2,1fr)}}
+:root[data-theme="dark"]{--bg:#050505;--fg:#f3efe6;--card:#0f0f0f;--solid:#131313;--line:#f3efe61a;--red:#e3001b;--mute:#f3efe699;--glass:#050505e6}
+:root[data-theme="light"]{--bg:#efe8d8;--fg:#0b0a0a;--card:#f8f2e4;--solid:#faf5ea;--line:#0b0a0a1f;--red:#c8001a;--mute:#0b0a0a99;--glass:#efe8d8ee}
+.logo{display:flex;align-items:center}.seal{font-style:normal;display:grid;place-items:center;width:36px;height:36px;margin-right:10px;background:var(--red);color:#fff;font-family:var(--f);font-size:21px;border-radius:4px;transform:rotate(-4deg);transition:transform .5s var(--spring)}.logo:hover .seal{transform:rotate(4deg) scale(1.08)}
+.links{display:flex;gap:22px;margin-left:30px}.links a{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);cursor:pointer;padding:6px 0;border-bottom:2px solid transparent;transition:color .3s,border-color .3s}.links a:hover{color:var(--fg);border-color:var(--red)}
+.flash{background:#fff;color:#000;border-radius:4px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding:9px 14px}
+[data-motion="off"] *,[data-motion="off"] *::before,[data-motion="off"] *::after{animation:none!important;transition:none!important}
+.stats{display:flex;gap:clamp(22px,5vw,60px);margin:0 0 26px}.stats b{display:block;font-family:var(--f);font-size:clamp(34px,6vw,64px);line-height:1;font-weight:800}.stats div:first-child b{color:var(--red)}.stats span{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--mute)}
+.seg .kj{font-family:var(--f);margin-right:8px;font-size:15px}.seg button{letter-spacing:.06em}
+.card{border-radius:8px}.card:hover{box-shadow:0 22px 40px -18px #000c,0 0 0 2px var(--red)}.bd{border-radius:4px;font-size:12px;letter-spacing:.06em}
+.stamp2{position:absolute;right:10px;bottom:10px;width:34px;height:34px;display:grid;place-items:center;background:#fff;color:var(--red);border:2px solid var(--red);border-radius:4px;font-family:var(--f);font-weight:800;font-size:18px;transform:rotate(8deg)}
+.band{position:relative;overflow:hidden;background:var(--red);color:#fff;padding:22px 28px;margin:44px 0 20px;border-radius:6px}.band h2{margin:0;color:#fff}.band h2::before{display:none}.band i{position:absolute;right:14px;top:-26px;font-style:normal;font-family:var(--f);font-size:130px;line-height:1;opacity:.22;pointer-events:none}
+.rd{font-style:normal;font-family:var(--f);font-size:13px;color:var(--red);border:1.5px solid var(--red);border-radius:3px;padding:0 6px;margin-left:10px}
+.sheet{max-height:88vh;overflow:auto}
+.links a.on{color:var(--fg);border-color:var(--red)}.hero0[data-k]::after{content:attr(data-k)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:6px 0 10px}.tile{position:relative;overflow:hidden;color:#fff;border-radius:8px;padding:22px;min-height:130px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;box-shadow:var(--sh);transition:transform .6s var(--ease)}.tile:hover{transform:translateY(-6px) rotate(-.6deg)}.tile i{position:absolute;right:10px;top:-14px;font-style:normal;font-family:var(--f);font-size:120px;line-height:1;opacity:.28}.tile b{font-family:var(--f);font-size:24px}.tile span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+@media (max-width:560px){.tiles{grid-template-columns:1fr}}
+body::before{background:radial-gradient(70vw 50vh at 90% -8%,#e3001b30,transparent 70%),radial-gradient(60vw 50vh at -10% 105%,#ff8a3d1a,transparent 70%),repeating-linear-gradient(135deg,transparent 0 26px,var(--line) 26px 27px)}
+.seal{position:relative;background:linear-gradient(145deg,#ff4d5e,#a00016)}.seal::after{content:"";position:absolute;inset:-4px;border-radius:8px;background:var(--red);filter:blur(10px);opacity:.5;z-index:-1;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.15;transform:scale(1.15)}}
+button.red{background:linear-gradient(110deg,#ff2d44,#c4001a 55%,#ff6a3d);position:relative;overflow:hidden}
+button.red::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff5 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+button.red:hover::after{transform:translateX(120%);transition:transform .8s var(--ease)}
+.band{background:linear-gradient(105deg,#5e000c,var(--red) 38%,#ff7a3d)}
+.band::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,#fff3 50%,transparent 60%);animation:sheen 6s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+.hero0 h1 em{background:linear-gradient(100deg,#ff3b4f,#ffb347,#ff3b4f);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gs 5s linear infinite}
+@keyframes gs{to{background-position:200% 0}}
+.stats div:first-child b{background:linear-gradient(120deg,#ff3b4f,#ff9a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.t-manga{background:linear-gradient(135deg,#ff3b4f,#7d0015)}.t-manhwa{background:linear-gradient(135deg,#ffd35c,#a85f00)}.t-manhua{background:linear-gradient(135deg,#3ce095,#075049)}.tile{text-shadow:0 2px 14px #0005}
+.card{transition:transform .5s var(--ease),box-shadow .5s var(--ease)}.card.tilt{transition:transform .12s linear,box-shadow .5s}
+.card:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-8px) scale(1.03)}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#fff3 50%,transparent 60%);transform:translateX(-120%);pointer-events:none;border-radius:inherit}
+.card:hover::after{transform:translateX(120%);transition:transform .9s var(--ease)}
+.ch:hover{background:linear-gradient(90deg,#e3001b24,transparent 70%)}
+.stamp2{animation:stampin .6s var(--spring) .5s backwards}@keyframes stampin{from{transform:scale(2.4) rotate(-25deg);opacity:0}}
+#glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,#e3001b30,transparent 65%);pointer-events:none;z-index:-1;will-change:transform;opacity:0;transition:opacity .6s}
+[data-motion="off"] #glow{display:none}
+.tile{min-height:190px}
+.tart{position:absolute;right:18px;top:50%;width:128px;aspect-ratio:1;transform:translateY(-50%) rotate(4deg);animation:fl2 5s ease-in-out infinite alternate}.tart.cov{width:112px;aspect-ratio:3/4}
+.tile:nth-child(2) .tart{animation-delay:-1.6s}.tile:nth-child(3) .tart{animation-delay:-3.2s}
+@keyframes fl2{to{transform:translateY(calc(-50% - 8px)) rotate(-2deg)}}
+.tile:hover .tart{filter:drop-shadow(0 0 18px #fff6)}
+.emb,.emb svg{display:block;width:100%;height:100%}.emb svg{border-radius:12px;box-shadow:0 14px 30px -10px #000a}
+.cvr{position:relative;width:100%;height:100%;border-radius:12px;overflow:hidden;box-shadow:0 14px 30px -10px #000a;background:#111}
+.cv1{position:absolute;inset:0}.cv1 img{width:100%;height:100%;object-fit:cover;display:block}
+.cv1.nw{animation:wipe .9s var(--ease) both}.cv1.nw img{animation:zoomin 1.3s var(--ease) both}.cv1.out{animation:fadeout .9s ease both}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:24px 8px 8px;font-size:11px;font-weight:700;color:#fff;background:linear-gradient(transparent,#000c);text-shadow:none}
+.cv1.nw .cap{animation:rise .8s var(--ease) .4s backwards}
+@keyframes wipe{from{clip-path:polygon(0 0,0 0,-25% 100%,-25% 100%)}to{clip-path:polygon(0 0,125% 0,100% 100%,-25% 100%)}}
+@keyframes zoomin{from{transform:scale(1.35) rotate(2deg)}to{transform:none}}
+@keyframes fadeout{to{opacity:0;transform:scale(.92)}}
+.hero0.hasart::after{display:none}.hart{width:190px;right:2vw}.hart.cov{width:160px}
+@media (max-width:640px){.hero0 .tart{display:none}.tart{width:100px}.tart.cov{width:88px}}
+.tile{min-height:250px;padding:26px}.tile b{font-size:28px}.tart{width:195px;right:14px}.tart.cov{width:164px}.hart{width:250px;right:2vw}.hart.cov{width:210px}
+@media (max-width:900px){.tiles{grid-template-columns:1fr}.tile{min-height:220px}.tart{width:170px}.tart.cov{width:144px}}
+@media (max-width:640px){.tart{width:130px}.tart.cov{width:110px}.tile{min-height:190px}}
+.tile{min-height:230px}.tile .tart{width:150px;right:16px}
+.tfill{position:absolute;inset:0;z-index:0}.tfill .cvr{border-radius:0;box-shadow:none;background:transparent}
+.tfill::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none}
+.t-manga .tfill::after{background:linear-gradient(to top,#000a,transparent 65%),linear-gradient(135deg,#ff3b4fb0,#7d0015c0)}
+.t-manhwa .tfill::after{background:linear-gradient(to top,#0009,transparent 65%),linear-gradient(135deg,#ffd35cb0,#a85f00c0)}
+.t-manhua .tfill::after{background:linear-gradient(to top,#0009,transparent 65%),linear-gradient(135deg,#3ce095a8,#075049c8)}
+.tfill .cv1 img{object-position:center 25%}
+.tfill .cap{top:14px;bottom:auto;left:14px;right:auto;max-width:70%;padding:5px 10px;border-radius:999px;background:#000a;z-index:3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tfill .cvr[data-k="e"] .emb{position:absolute;right:16px;top:50%;width:150px;height:150px;transform:translateY(-50%) rotate(4deg);z-index:3}
+.tile b,.tile span{position:relative;z-index:3}
+@media (max-width:640px){.tile .tart,.tfill .cvr[data-k="e"] .emb{width:110px;height:auto}}
+.band{min-height:104px;display:flex;align-items:center}
+.bcov{--w:58px;position:absolute;right:26px;top:50%;width:calc(var(--w)*2.52);height:calc(var(--w)*1.34);transform:translateY(-50%);z-index:2}
+.bc{position:absolute;top:0;left:calc(var(--i)*var(--w)*.76);width:var(--w);aspect-ratio:3/4;border-radius:7px;overflow:hidden;box-shadow:0 10px 22px -8px #000b;transform:rotate(var(--r));animation:bcin 1.1s var(--ease) var(--d,0ms) backwards}
+.bc img{width:100%;height:100%;object-fit:cover;display:block}
+.bc.bo{animation:bcout .9s ease var(--od,0ms) both}
+@keyframes bcin{from{opacity:0;transform:translateY(26px) scale(.7) rotate(calc(var(--r) + 14deg))}}
+@keyframes bcout{to{opacity:0;transform:translateY(-20px) scale(.8) rotate(calc(var(--r) - 10deg))}}
+.bcov:not(:empty)~i{display:none}
+@media (max-width:640px){.bcov{--w:42px;right:14px}.band{min-height:90px}}
+body::before{background:radial-gradient(60vw 45vh at 92% -6%,#e3001b3a,transparent 70%),radial-gradient(55vw 45vh at -8% 104%,#ff8a3d22,transparent 70%),radial-gradient(40vw 30vh at 50% 50%,#8a0a2a14,transparent 70%),repeating-linear-gradient(135deg,transparent 0 26px,var(--line) 26px 27px)}
+#prog{background:linear-gradient(90deg,#ff3b4f,#ffb347)}h2::before{background:linear-gradient(var(--red),#ff9a3d)}
+.panel,.sheet{background:linear-gradient(155deg,var(--solid),color-mix(in srgb,var(--red) 9%,var(--solid)))}
+header.s::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--red),transparent);opacity:.6}
+.hero0 h1 em{animation:none}.ch{content-visibility:auto;contain-intrinsic-size:auto 58px}.tart,.bc{will-change:transform}
+.pill,.rtop,header.s{backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px)}
+::view-transition-old(root){animation:vtout .3s var(--ease) both}::view-transition-new(root){animation:vtin .55s var(--ease) both}
+@keyframes vtout{to{opacity:0;transform:scale(.985)}}@keyframes vtin{from{opacity:0;transform:translateY(16px)}}
+.hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:18px}
+.hrow{display:flex;align-items:center;gap:14px;padding:12px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;transition:transform .5s var(--ease),box-shadow .4s}
+.hrow:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 2px var(--red),var(--sh)}
+.hc{width:64px;aspect-ratio:3/4;border-radius:10px;overflow:hidden;flex:none;background:var(--line)}.hc img{width:100%;height:100%;object-fit:cover;display:block}
+.hi{display:grid;gap:4px;min-width:0;flex:1}.hi b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hi span{font-size:13px;color:var(--mute)}.hi em{font-style:normal;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.new{position:absolute;left:10px;top:10px;z-index:1;background:#fff;color:var(--red);font-size:10px;font-weight:800;letter-spacing:.14em;padding:3px 8px;border-radius:3px}
+@media (max-width:760px){.links{display:none}}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<header id="hd">
+  <div class="logo" id="logo"><i class="seal">死</i><span>Dead<b>Scans</b></span></div>
+  <div class="links" id="links"></div>
+  <nav><button class="ghost" id="histBtn">History</button><button class="ghost" id="setBtn" aria-label="Settings">⚙</button><button class="ghost" id="themeBtn" aria-label="Toggle theme">◐</button><button class="red" id="adminBtn" hidden>Upload</button></nav>
+</header>
+<main id="app"></main>
+<noscript><div class="msg" style="margin:40px 5vw">DeadScans needs JavaScript to run.</div></noscript>
+<footer id="ft"></footer>
+<div id="toasts"></div>
+<script>
+(function(){
+var app=document.getElementById("app"),adminBtn=document.getElementById("adminBtn"),hd=document.getElementById("hd"),prog=document.getElementById("prog");
+var series=[],db=null,assets=null,canAdmin=false,loaded=false,showAdmin=false,query="",typeFilter="all",animate=true,pillY=0,curHook=null,keyHook=null,onContChange=null,cont=false;
+var TYPES=["manga","manhwa","manhua"];
+var SITE={contact:""},UPDATED="December 19, 2026",LEG=/^(privacy|terms)$/,IMG_OK=["image/jpeg","image/png","image/webp","image/gif","image/avif"],MAX_MB=20,MAX_PAGES=200,uploading=false,wid="normal",WID={narrow:"640px",normal:"820px",wide:"1100px"};
+try{wid=localStorage.getItem("ds-w")||"normal"}catch(e){}
+function applyW(){document.documentElement.style.setProperty("--rw",WID[wid]||"820px")}applyW();
+var KJ={all:"全",manga:"漫",manhwa:"韓",manhua:"華"},TC={manga:"#e3001b",manhwa:"#b8860b",manhua:"#1b8a4c"};
+var STAT=["ongoing","completed","hiatus"],sortBy="latest",chAsc=false,SORTS={latest:function(a,b){return(b.updated||0)-(a.updated||0)},az:function(a,b){return a.name.localeCompare(b.name)},chapters:function(a,b){return(b.chapters||[]).length-(a.chapters||[]).length}};
+function isNew(s){return!!s.updated&&Date.now()-s.updated<6048e5&&(s.chapters||[]).length>0}
+function ago(t){if(!t)return"";var d=Math.floor((Date.now()-t)/864e5);return d<1?"today":d===1?"yesterday":d<30?d+" days ago":d<365?Math.floor(d/30)+" months ago":Math.floor(d/365)+" years ago"}
+document.addEventListener("keydown",function(e){if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){var q=document.getElementById("q");if(q){e.preventDefault();q.focus()}}});
+function renameChapter(s,i){var ov=el("div",{class:"ov"});function close(){ov.remove()}ov.addEventListener("click",function(e){if(e.target===ov)close()});var n=el("input",{value:s.chapters[i].title,maxlength:"120"});ov.appendChild(el("div",{class:"sheet"},[el("h3",{text:"Rename chapter"}),n,el("div",{class:"row",style:"margin-top:0"},[el("button",{class:"red",text:"Save",onclick:function(){var v=n.value.trim();if(!v){toast("Title is required");return}db.doc("series/"+s.id).set(Object.assign({},s,{chapters:s.chapters.map(function(c,j){return j===i?Object.assign({},c,{title:v}):c})})).then(function(){toast("Renamed");close()}).catch(function(){toast("Save failed")})}}),el("button",{class:"ghost",text:"Cancel",onclick:close})])]));document.body.appendChild(ov);n.focus()}
+var motion="on";
+function setMotion(v){motion=v;try{localStorage.setItem("ds-motion",v)}catch(e){}document.documentElement.setAttribute("data-motion",v)}
+function motionRow(){var sw=el("button",{class:"sw"+(motion==="on"?" on":""),role:"switch","aria-label":"Motion and animations","aria-checked":motion==="on"?"true":"false",onclick:function(){setMotion(motion==="on"?"off":"on");sw.classList.toggle("on",motion==="on");sw.setAttribute("aria-checked",motion==="on"?"true":"false")}});return el("div",{class:"set"},[el("div",{},[el("b",{text:"Motion and animations"}),el("small",{text:"Turn off to stop all animations and transitions."})]),sw])}
+function clearSaved(){["ds-cont","ds-w","ds-prog","ds-motion","ds-tiles"].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});cont=false;tilesMode="covers";wid="normal";applyW();motion="on";document.documentElement.setAttribute("data-motion","on");if(onContChange)onContChange();toast("Saved data cleared")}
+function sniff(f){return f.slice(0,16).arrayBuffer().then(function(b){var a=new Uint8Array(b),s=function(o,t){for(var i=0;i<t.length;i++)if(a[o+i]!==t.charCodeAt(i))return false;return true};
+  if(a[0]===255&&a[1]===216&&a[2]===255)return f.type==="image/jpeg";
+  if(a[0]===137&&s(1,"PNG"))return f.type==="image/png";
+  if(s(0,"GIF8"))return f.type==="image/gif";
+  if(s(0,"RIFF")&&s(8,"WEBP"))return f.type==="image/webp";
+  if(s(4,"ftyp")&&(s(8,"avif")||s(8,"avis")))return f.type==="image/avif";
+  return false}).catch(function(){return false})}
+var onlyType=null,shown=24,TD={manga:"Comics from Japan, all in one place.",manhwa:"Comics from Korea, built for vertical scrolling.",manhua:"Comics from China, all in one place."};
+function typeTiles(){var g=el("div",{class:"tiles"});TYPES.forEach(function(t,i){var n=series.filter(function(s){return(s.type||"manhwa")===t}).length;g.appendChild(rise(el("div",{class:"tile t-"+t,onclick:function(){animate=true;go("type-"+t)}},[tilesMode==="covers"?el("div",{class:"tfill"},[coverArt(t)]):el("div",{class:"tart"},[emblem(t)]),el("b",{text:cap(t)}),el("span",{text:n+" series"})]),i+1))});return g}
+function decorate(node){[].forEach.call(node.querySelectorAll(".rv"),function(e){RV.observe(e)});[].forEach.call(document.querySelectorAll("#links a"),function(a){a.classList.toggle("on",a.getAttribute("data-t")===(onlyType||(location.hash.slice(1)===""?"all":"")))});
+  if(!onlyType)return;var h=node.querySelector(".hero0"),sg=node.querySelector(".seg");if(sg)sg.remove();
+  if(h){h.classList.add("hasart");h.appendChild(el("div",{class:"tart hart"+(tilesMode==="covers"?" cov":"")},[tilesMode==="covers"?coverArt(onlyType):emblem(onlyType)]));h.setAttribute("data-k",KJ[onlyType]);h.querySelector("h1").textContent=cap(onlyType);h.querySelector("p").textContent=TD[onlyType]}
+  document.title=cap(onlyType)+" · DeadScans"}
+var tilesMode="covers";try{tilesMode=localStorage.getItem("ds-tiles")==="logo"?"logo":"covers"}catch(e){}
+function setTiles(v){tilesMode=v;try{localStorage.setItem("ds-tiles",v)}catch(e){}}
+function tilesRow(){var sw=el("button",{class:"sw"+(tilesMode==="covers"?" on":""),role:"switch","aria-label":"Rotating covers","aria-checked":tilesMode==="covers"?"true":"false",onclick:function(){setTiles(tilesMode==="covers"?"logo":"covers");sw.classList.toggle("on",tilesMode==="covers");sw.setAttribute("aria-checked",tilesMode==="covers"?"true":"false");animate=false;render()}});return el("div",{class:"set"},[el("div",{},[el("b",{text:"Rotating covers on type tiles"}),el("small",{text:"Show a random cover of each type instead of the logo, changing every 10 seconds."})]),sw])}
+var EM={manga:{c:"#ee1c2e",a:"漫",b:"画",w:"MANGA"},manhwa:{c:"#f2a900",a:"만",b:"화",w:"MANHWA"},manhua:{c:"#13a870",a:"漫",b:"畫",w:"MANHUA"}};
+function emblem(t){var e=EM[t],r=function(g){return'<g transform="'+g+'" stroke="'+e.c+'" stroke-width="9" fill="none"><path d="M60 60L14 14M60 40L24 10M40 60L10 24"/></g>'};
+  var s='<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="200" height="200" rx="14" fill="#fff"/>'+r("")+r("translate(200 0) scale(-1 1)")+r("translate(0 200) scale(1 -1)")+r("translate(200 200) scale(-1 -1)")+'<rect x="70" width="60" height="200" fill="#0a0a0a"/><rect y="70" width="200" height="60" fill="#0a0a0a"/><g fill="#fff" text-anchor="middle"><text x="100" y="52" font-size="44" font-family="serif">'+e.a+'</text><text x="100" y="188" font-size="44" font-family="serif">'+e.b+'</text><text x="100" y="112" font-size="30" font-weight="900" font-family="Impact,Arial Black,Segoe UI,sans-serif" textLength="184" lengthAdjust="spacingAndGlyphs">'+e.w+'</text></g></svg>';
+  var d=document.createElement("div");d.className="emb";d.innerHTML=s;return d}
+var ROT=[];setInterval(function(){ROT=ROT.filter(function(b){return b.isConnected});if(document.hidden)return;ROT.filter(function(b){var r=b.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}).forEach(function(b,i){setTimeout(function(){b.tick()},i*700)})},10000);
+function coverArt(t){var box=el("div",{class:"cvr"}),cur=null;
+  function show(first){var p=series.filter(function(s){return(s.type||"manhwa")===t&&s.thumb&&blob(s.thumb)});
+    if(!p.length){if(box.getAttribute("data-k")!=="e"){box.textContent="";box.setAttribute("data-k","e");box.appendChild(emblem(t))}return}
+    var c=p.filter(function(s){return s.id!==cur});if(!c.length)c=p;var s=c[Math.floor(Math.random()*c.length)];cur=s.id;
+    [].forEach.call(box.querySelectorAll(".emb"),function(x){x.remove()});box.setAttribute("data-k","c");
+    var old=box.querySelector(".cv1:last-child"),n=el("div",{class:"cv1"+(first?"":" nw")},[img(blob(s.thumb),s.name),el("div",{class:"cap",text:s.name})]);box.appendChild(n);
+    if(old){old.classList.add("out");setTimeout(function(){old.remove()},950)}}
+  box.tick=show;ROT.push(box);show(true);return box}
+function bandCovers(){var box=el("div",{class:"bcov"}),prev=[],ot=onlyType;
+  function pick(){var pool=series.filter(function(s){return s.thumb&&blob(s.thumb)&&(!ot||(s.type||"manhwa")===ot)}),out=[],used={};
+    function take(list){list=list.filter(function(s){return!used[s.id]&&prev.indexOf(s.id)<0});if(!list.length)list=pool.filter(function(s){return!used[s.id]});if(!list.length)return;var s=list[Math.floor(Math.random()*list.length)];used[s.id]=1;out.push(s)}
+    if(ot){for(var i=0;i<3;i++)take(pool)}else TYPES.forEach(function(t){take(pool.filter(function(s){return(s.type||"manhwa")===t}))});
+    while(out.length<3&&out.length<pool.length)take(pool);return out}
+  function show(first){var p=pick(),off=document.documentElement.getAttribute("data-motion")==="off";prev=p.map(function(s){return s.id});
+    [].slice.call(box.children).forEach(function(o,i){o.classList.add("bo");o.style.setProperty("--od",i*120+"ms");setTimeout(function(){o.remove()},off?0:1100)});
+    p.forEach(function(s,i){box.appendChild(el("div",{class:"bc",style:"--i:"+i+";--r:"+[-6,2,7][i]+"deg;--d:"+(i*220+(first?200:350))+"ms"},[img(blob(s.thumb),s.name)]))})}
+  box.tick=show;ROT.push(box);show(true);return box}
+function getFull(id){try{var v=JSON.parse(localStorage.getItem("ds-prog")||"{}")[id];if(typeof v==="number")return{c:v,p:0,t:0};return v&&typeof v.c==="number"?v:null}catch(e){return null}}
+function saveProg(id,i,p){try{var m=JSON.parse(localStorage.getItem("ds-prog")||"{}");m[id]={c:i,p:p||1,t:Date.now()};localStorage.setItem("ds-prog",JSON.stringify(m))}catch(e){}}
+function getProg(id){var e=getFull(id);return e?e.c:-1}
+function dropProg(id){try{var m=JSON.parse(localStorage.getItem("ds-prog")||"{}");delete m[id];localStorage.setItem("ds-prog",JSON.stringify(m))}catch(e){}}
+function resumeHash(id,g){var e=getFull(id),p=e&&e.c===g&&e.p>1?e.p-1:0;return"read-"+id+"-"+g+(p?"-"+p:"")}
+function pgTxt(id){var e=getFull(id);return e&&e.p?" · page "+e.p:""}
+var hTab="all";
+function historyPage(){var w=el("div"),m;try{m=JSON.parse(localStorage.getItem("ds-prog")||"{}")}catch(e){m={}}var items=[];
+  series.forEach(function(s){var e=m[s.id];if(e===undefined)return;var o=typeof e==="number"?{c:e,p:0,t:0}:e,chs=s.chapters||[];if(typeof o.c!=="number"||o.c<0||o.c>=chs.length)return;items.push({s:s,c:o.c,p:o.p||0,t:o.t||0})});
+  items.sort(function(a,b){return b.t-a.t});
+  w.appendChild(rise(el("div",{class:"band"},[el("h2",{text:"History"}),el("i",{text:"歴"})]),0));
+  var seg=el("div",{class:"seg",style:"margin-top:0"}),host=el("div");
+  ["All"].concat(TYPES.map(cap)).forEach(function(t){var k=t.toLowerCase(),n=k==="all"?items.length:items.filter(function(x){return(x.s.type||"manhwa")===k}).length;var b=el("button",{class:k===hTab?"on":"",onclick:function(){hTab=k;[].forEach.call(seg.children,function(c){c.classList.toggle("on",c===b)});animate=false;fill()}});b.appendChild(el("span",{class:"kj",text:KJ[k]}));b.appendChild(document.createTextNode(t+" "+n));seg.appendChild(b)});
+  var clr=el("button",{class:"ghost sm",text:"Clear history",onclick:function(){ask("Clear your reading history on this device?","Clear").then(function(ok){if(!ok)return;try{localStorage.removeItem("ds-prog")}catch(e){}animate=false;render()})}});
+  w.appendChild(rise(el("div",{class:"row",style:"justify-content:space-between;align-items:center;margin:18px 0 0"},[seg,items.length?clr:null]),1));w.appendChild(host);
+  function fill(){host.textContent="";var list=items.filter(function(x){return hTab==="all"||(x.s.type||"manhwa")===hTab});
+    if(!list.length){host.appendChild(rise(el("div",{class:"msg",style:"margin-top:20px",text:items.length?"Nothing read in this section yet.":"Nothing here yet. Chapters you read will show up here."}),2));return}
+    var g=el("div",{class:"hist"});
+    list.forEach(function(x,i){var s=x.s,pg=x.p>0?x.p:0;
+      g.appendChild(rise(el("div",{class:"hrow",onclick:function(){animate=true;go("read-"+s.id+"-"+x.c+(pg>1?"-"+(pg-1):""))}},[el("div",{class:"hc"},[cover(s)]),el("div",{class:"hi"},[el("b",{text:s.name}),el("span",{text:cap(s.type||"manhwa")+" · "+s.chapters[x.c].title+(pg?" · page "+pg:"")}),el("em",{text:x.t?ago(x.t):"Earlier"})]),el("button",{class:"ghost sm",text:"✕","aria-label":"Remove from history",onclick:function(e){e.stopPropagation();dropProg(s.id);animate=false;render()}})]),i+2))});
+    host.appendChild(g)}
+  fill();return w}
+function isDone(s){var n=(s.chapters||[]).length;return n>0&&getProg(s.id)>=n-1}
+function count(n,to){if(!to||document.documentElement.getAttribute("data-motion")==="off"){n.textContent=to;return}var t0=performance.now();(function f(t){var p=Math.min(1,(t-t0)/900),e=1-Math.pow(1-p,3);n.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(f)})(t0)}
+function stats(){var ch=0,pg=0,ss=series.filter(function(s){return!onlyType||(s.type||"manhwa")===onlyType});ss.forEach(function(s){(s.chapters||[]).forEach(function(c){ch++;pg+=c.pages.length})});var box=el("div",{class:"stats"});[[ss.length,"Series"],[ch,"Chapters"],[pg,"Pages"]].forEach(function(x){var n=el("b",{text:"0"});box.appendChild(el("div",{},[n,el("span",{text:x[1]})]));count(n,x[0])});return box}
+
+document.addEventListener("keydown",function(e){if(keyHook&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))keyHook(e)});
+window.addEventListener("beforeunload",function(e){if(uploading){e.preventDefault();e.returnValue=""}});
+try{cont=localStorage.getItem("ds-cont")==="1"}catch(e){}
+function setCont(v){cont=v;try{localStorage.setItem("ds-cont",v?"1":"0")}catch(e){}}
+function cap(t){return t.charAt(0).toUpperCase()+t.slice(1)}
+function el(t,a,kids){var e=document.createElement(t);for(var k in(a||{})){var v=a[k];if(v===null||v===undefined)continue;if(k==="text")e.textContent=v;else if(k.slice(0,2)==="on"){e.addEventListener(k.slice(2),v);if(k==="onclick"&&t==="div"){e.tabIndex=0;e.setAttribute("role","button");e.addEventListener("keydown",function(ev){if(ev.key==="Enter"&&ev.target===e)e.click()})}}else e.setAttribute(k,v)}(kids||[]).forEach(function(c){if(c)e.appendChild(c)});return e}
+function blob(id){
+  if(!id)return "";
+  if(id.indexOf("data:")===0||id.indexOf("blob:")===0)return id;
+  if(assetUrls[id])return assetUrls[id];
+  return "";
+}
+function nat(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true})}
+function go(h){location.hash=h}
+function rise(e,i){if(animate){e.classList.add("rv");e.style.setProperty("--i",Math.min(i||0,12))}return e}
+var RV=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add("rvin");RV.unobserve(x.target)}})},{rootMargin:"0px 0px -4% 0px"});
+function img(src,alt,cls,onok){var i=document.createElement("img");i.className=(cls||"")+" fade";i.alt=alt||"";i.decoding="async";i.loading="lazy";var ok=function(){i.classList.add("in");if(onok)onok()};i.addEventListener("load",ok);i.addEventListener("error",ok);i.src=src;if(i.complete&&i.naturalWidth)ok();return i}
+function toast(m){var t=el("div",{class:"toast",text:m});document.getElementById("toasts").appendChild(t);setTimeout(function(){t.classList.add("out");setTimeout(function(){t.remove()},400)},2800)}
+function delAsset(id){try{if(id&&assets&&assets.delete)assets.delete(id).catch(function(){})}catch(e){}}
+function ask(msg,okText){return new Promise(function(res){var ov=el("div",{class:"ov"});function done(v){ov.remove();res(v)}ov.addEventListener("click",function(e){if(e.target===ov)done(false)});ov.appendChild(el("div",{class:"sheet"},[el("h3",{text:"Are you sure?"}),el("p",{text:msg,style:"margin:0;color:var(--mute);line-height:1.5"}),el("div",{class:"row",style:"margin-top:0"},[el("button",{class:"red",text:okText||"Delete",onclick:function(){done(true)}}),el("button",{class:"ghost",text:"Cancel",onclick:function(){done(false)}})])]));document.body.appendChild(ov)})}
+function badFile(f){if(IMG_OK.indexOf(f.type)<0)return f.name+" is not a supported image (use JPG, PNG, WebP, GIF or AVIF)";if(f.size>MAX_MB*1048576)return f.name+" is larger than "+MAX_MB+" MB";return""}
+function deleteSeries(s,after){ask("Delete \""+s.name+"\" and all its chapters? This cannot be undone.").then(function(ok){if(ok)deleteSeries2(s,after)})}
+function deleteSeries2(s,after){
+  
+  db.doc("series/"+s.id).delete().then(function(){toast("Series deleted");delAsset(s.thumb);(s.chapters||[]).forEach(function(c){c.pages.forEach(delAsset)});if(after)after()}).catch(function(){toast("Delete failed")});
+}
+function widthSeg(){var seg=el("div",{class:"seg",style:"margin:10px 0 0"});Object.keys(WID).forEach(function(k){var b=el("button",{class:k===wid?"on":"",text:cap(k),onclick:function(){wid=k;try{localStorage.setItem("ds-w",k)}catch(e){}applyW();[].forEach.call(seg.children,function(c){c.classList.toggle("on",c===b)})}});seg.appendChild(b)});return el("div",{},[el("b",{text:"Page width in the reader"}),seg])}
+function openSettings(){
+  var ov=el("div",{class:"ov"});function close(){ov.remove()}
+  ov.addEventListener("click",function(e){if(e.target===ov)close()});
+  var sw=el("button",{class:"sw"+(cont?" on":""),role:"switch","aria-label":"Continuous reading",onclick:function(){setCont(!cont);sw.classList.toggle("on",cont);if(onContChange)onContChange()}});
+  ov.appendChild(el("div",{class:"sheet"},[el("h3",{text:"Settings"}),el("div",{class:"set"},[el("div",{},[el("b",{text:"Continuous reading"}),el("small",{text:"Load the next chapter below when you reach the end of one."})]),sw]),motionRow(),tilesRow(),widthSeg(),el("button",{class:"ghost",text:"Clear saved data on this device",onclick:function(){clearSaved();close()}}),el("button",{class:"red",text:"Done",onclick:close})]));
+  document.body.appendChild(ov);
+}
+document.getElementById("logo").onclick=function(){animate=true;go("")};
+document.getElementById("setBtn").onclick=openSettings;document.getElementById("histBtn").onclick=function(){animate=true;go("history")};
+(function(){var gl=el("div",{id:"glow"});document.body.appendChild(gl);var raf=0,ev=null,cur=null;
+  function off(){return document.documentElement.getAttribute("data-motion")==="off"}
+  function reset(c){c.classList.remove("tilt");c.style.removeProperty("--rx");c.style.removeProperty("--ry")}
+  document.addEventListener("pointermove",function(e){if(e.pointerType!=="mouse"||off())return;ev=e;if(raf)return;raf=requestAnimationFrame(function(){raf=0;gl.style.opacity=1;gl.style.transform="translate3d("+ev.clientX+"px,"+ev.clientY+"px,0)";var c=ev.target.closest?ev.target.closest(".card"):null;if(cur&&cur!==c){reset(cur);cur=null}if(!c)return;cur=c;var r=c.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;c.classList.add("tilt");c.style.setProperty("--ry",x*10+"deg");c.style.setProperty("--rx",-y*10+"deg")})},{passive:true});
+  document.documentElement.addEventListener("mouseleave",function(){gl.style.opacity=0;if(cur){reset(cur);cur=null}})})();
+(function(){var L=document.getElementById("links");[["Library","all"],["Manga","manga"],["Manhwa","manhwa"],["Manhua","manhua"]].forEach(function(l){L.appendChild(el("a",{text:l[0],"data-t":l[1],tabindex:"0",onclick:function(){animate=true;var h=l[1]==="all"?"":"type-"+l[1];if(location.hash.slice(1)===h)render();else go(h)}}))});
+  var m="on";try{m=localStorage.getItem("ds-motion")||(matchMedia("(prefers-reduced-motion:reduce)").matches?"off":"on")}catch(e){}setMotion(m);
+  
+  })();
+(function(){var f=document.getElementById("ft");[["Privacy Policy","privacy"],["Terms and Copyright","terms"]].forEach(function(l){f.appendChild(el("a",{text:l[0],onclick:function(){animate=true;go(l[1])}}))});f.appendChild(el("span",{text:"© 2026 DeadScans"}))})();
+document.getElementById("themeBtn").onclick=function(){var r=document.documentElement,a=r.getAttribute("data-theme");var dark=a==="dark"||(a!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches);r.setAttribute("data-theme",dark?"light":"dark")};
+adminBtn.onclick=function(){showAdmin=!showAdmin;animate=true;render();animate=false};
+function onScroll(){
+  var y=window.scrollY;hd.classList.toggle("s",y>12);
+  var p=document.querySelector(".pill");if(p&&!p.classList.contains("hide")&&Math.abs(y-pillY)>80)p.classList.add("hide");
+  if(curHook)curHook();else prog.style.width="0";
+}
+var tick=false;window.addEventListener("scroll",function(){if(tick)return;tick=true;requestAnimationFrame(function(){tick=false;onScroll()})},{passive:true});
+
+function cover(s){return s.thumb?img(blob(s.thumb),s.name):el("div",{class:"ph",text:"死"})}
+
+function home(){var bc0=bandCovers();
+  var w=el("div");
+  var hero=rise(el("div",{class:"hero0"},[
+    el("h1",{},[document.createTextNode("Read it "),el("em",{text:"before"}),document.createTextNode(" it fades.")]),
+    el("p",{text:"Manga, manhwa and manhua, chapter by chapter. Fast, quiet and free of clutter."}),stats(),
+    el("div",{class:"search"},[el("input",{id:"q",type:"search",placeholder:"Search series",value:query,autocomplete:"off"})])]),0);
+  var seg=el("div",{class:"seg"});
+  ["All"].concat(TYPES.map(cap)).forEach(function(t){var b=el("button",{class:t.toLowerCase()===typeFilter?"on":"",text:t,onclick:function(){typeFilter=t.toLowerCase();shown=24;[].forEach.call(seg.children,function(c){c.classList.toggle("on",c===b)});animate=false;fill()}});b.textContent="";b.appendChild(el("span",{class:"kj",text:KJ[t.toLowerCase()]}));b.appendChild(document.createTextNode(t));seg.appendChild(b)});
+  hero.appendChild(seg);w.appendChild(hero);if(!onlyType)w.appendChild(rise(typeTiles(),1));
+  var host=el("div");w.appendChild(host);
+  function fill(){
+    host.textContent="";
+    if(showAdmin&&canAdmin)host.appendChild(rise(adminPanel(),0));
+    var list=series.filter(function(s){return((onlyType||typeFilter)==="all"||(s.type||"manhwa")===(onlyType||typeFilter))&&(s.name+" "+(s.desc||"")).toLowerCase().indexOf(query.toLowerCase())>=0}).sort(SORTS[sortBy]);
+    var cr=series.filter(function(s){var g=getProg(s.id);return g>=0&&g<(s.chapters||[]).length-1}).slice(0,6);
+    if(cr.length&&!query&&!onlyType){host.appendChild(rise(el("h2",{text:"Continue reading"}),1));var rw=el("div",{class:"grid",style:"grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px"});cr.forEach(function(s,i){var g=getProg(s.id);rw.appendChild(rise(el("div",{class:"ch",onclick:function(){animate=true;go(resumeHash(s.id,g))}},[el("div",{text:s.name}),el("span",{text:s.chapters[g].title+pgTxt(s.id)})]),i+1))});host.appendChild(rw)}
+    host.appendChild(rise(el("div",{class:"band"},[el("h2",{text:onlyType?cap(onlyType):"Library"}),bc0,el("i",{text:onlyType?KJ[onlyType]:"庫"})]),1));
+    var so=el("select",{style:"width:auto;padding:8px 14px;font-size:13px","aria-label":"Sort"},[["latest","Latest"],["az","A to Z"],["chapters","Most chapters"]].map(function(x){return el("option",{value:x[0],text:x[1]})}));so.value=sortBy;so.onchange=function(){sortBy=so.value;shown=24;animate=false;fill()};
+    host.appendChild(rise(el("div",{class:"row",style:"justify-content:space-between;align-items:center"},[el("div",{class:"stamp",text:list.length+" SERIES"}),so]),1));
+    if(!list.length){host.appendChild(rise(el("div",{class:"msg",style:"margin-top:20px",text:series.length?"Nothing matches.":(canAdmin?"Nothing here yet. Tap Upload to add the first series.":"No series have been uploaded yet.")}),2));return}
+    var g=el("div",{class:"grid",style:"margin-top:20px"});
+    list.slice(0,shown).forEach(function(s,i){
+      var kids=[el("div",{class:"im"},[cover(s),el("div",{class:"bd",style:"background:"+(TC[s.type||"manhwa"]||"#e3001b"),text:(KJ[s.type||"manhwa"]||"")+" "+cap(s.type||"manhwa")}),isDone(s)?el("div",{class:"stamp2",text:"済"}):null,isNew(s)?el("div",{class:"new",text:"NEW"}):null]),el("div",{class:"t",text:s.name}),el("div",{class:"n",text:(s.chapters||[]).length+" chapters · "+cap(s.status||"ongoing")})];
+      if(canAdmin)kids.unshift(el("button",{class:"x",text:"✕","aria-label":"Delete series",onclick:function(e){e.stopPropagation();deleteSeries(s)}}));
+      g.appendChild(rise(el("div",{class:"card",onclick:function(){animate=true;go("series-"+s.id)}},kids),i+2));
+    });
+    host.appendChild(g);if(list.length>shown)host.appendChild(el("div",{class:"row",style:"justify-content:center"},[el("button",{class:"ghost",text:"Show more ("+(list.length-shown)+" left)",onclick:function(){shown+=24;animate=false;fill()}})]));
+  }
+  fill();
+  hero.querySelector("#q").addEventListener("input",function(e){query=e.target.value;shown=24;animate=false;fill()});
+  return w;
+}
+
+function editSeries(s){var ov=el("div",{class:"ov"});function close(){ov.remove()}ov.addEventListener("click",function(e){if(e.target===ov)close()});
+  var n=el("input",{value:s.name,maxlength:"120"}),d=el("textarea",{rows:"4",maxlength:"1000"}),t=el("select",{},TYPES.map(function(x){return el("option",{value:x,text:cap(x)})}));d.value=s.desc||"";t.value=s.type||"manhwa";var st=el("select",{},STAT.map(function(x){return el("option",{value:x,text:cap(x)})}));st.value=s.status||"ongoing";
+  ov.appendChild(el("div",{class:"sheet"},[el("h3",{text:"Edit series"}),n,t,st,d,el("div",{class:"row",style:"margin-top:0"},[el("button",{class:"red",text:"Save",onclick:function(){if(!n.value.trim()){toast("Name is required");return}db.doc("series/"+s.id).set(Object.assign({},s,{name:n.value.trim(),desc:d.value.trim(),type:t.value,status:st.value})).then(function(){toast("Saved");close()}).catch(function(){toast("Save failed")})}}),el("button",{class:"ghost",text:"Cancel",onclick:close})])]));document.body.appendChild(ov)}
+function seriesPage(id){
+  var s=series.find(function(x){return x.id===id});
+  if(!s)return el("div",{class:"msg",text:"Series not found."});
+  var w=el("div"),chs=s.chapters||[];document.title=s.name+" · DeadScans";
+  if(showAdmin&&canAdmin)w.appendChild(rise(adminPanel(id),0));
+  var info=el("div");info.appendChild(el("div",{class:"stamp",text:(s.type||"manhwa").toUpperCase()+"  ·  "+(s.status||"ongoing").toUpperCase()+(chs.length&&s.updated?"  ·  UPDATED "+ago(s.updated).toUpperCase():"")}));info.appendChild(el("h1",{text:s.name}));info.appendChild(el("p",{text:s.desc||"No description yet."}));
+  var row=el("div",{class:"row"});
+  var gp=getProg(s.id);if(chs.length){if(gp>=0&&gp<chs.length)row.appendChild(el("button",{class:"red",text:"Continue: "+chs[gp].title+pgTxt(s.id),onclick:function(){animate=true;go(resumeHash(s.id,gp))}}));row.appendChild(el("button",{class:gp>=0?"ghost":"red",text:"Start reading",onclick:function(){animate=true;go("read-"+s.id+"-0")}}));row.appendChild(el("button",{class:"ghost",text:"Latest chapter",onclick:function(){animate=true;go("read-"+s.id+"-"+(chs.length-1))}}))}
+  row.appendChild(el("button",{class:"ghost",text:"← Library",onclick:function(){animate=true;go("")}}));
+  if(canAdmin)row.appendChild(el("button",{class:"ghost",text:"Edit",onclick:function(){editSeries(s)}}));
+  if(canAdmin)row.appendChild(el("button",{class:"ghost",text:"Delete series",onclick:function(){deleteSeries(s,function(){animate=true;go("")})}}));
+  info.appendChild(row);
+  w.appendChild(rise(el("div",{class:"hero"},[s.thumb&&blob(s.thumb)?el("div",{class:"bg",style:"background-image:url("+blob(s.thumb)+")"}):null,el("div",{class:"cv"},[cover(s)]),info]),1));
+  w.appendChild(rise(el("div",{class:"band"},[el("h2",{text:"Chapters"}),el("i",{text:"章"})]),2));
+  if(chs.length>1)w.appendChild(el("button",{class:"ghost sm",style:"margin-bottom:14px",text:chAsc?"Showing oldest first":"Showing newest first",onclick:function(){chAsc=!chAsc;animate=false;render()}}));
+  if(!chs.length)w.appendChild(rise(el("div",{class:"msg",text:"No chapters yet."}),3));
+  (function(a){return chAsc?a:a.reverse()})(chs.map(function(c,i){return{c:c,i:i}})).forEach(function(o,k){
+    var kids=[el("div",{text:o.c.title}),el("span",{text:o.c.pages.length+" pages"})];if(gp>=0&&o.i<=gp)kids.splice(1,0,el("em",{class:"rd",text:"読"}));
+    if(canAdmin)kids.push(el("button",{class:"ghost sm",text:"Rename",onclick:function(e){e.stopPropagation();renameChapter(s,o.i)}}));
+    if(canAdmin)kids.push(el("button",{class:"ghost sm",text:"Delete",onclick:function(e){e.stopPropagation();
+      ask("Delete \""+o.c.title+"\"? This cannot be undone.").then(function(ok){if(!ok)return;
+      db.doc("series/"+s.id).set(Object.assign({},s,{chapters:chs.filter(function(_,j){return j!==o.i}),updated:Date.now()})).then(function(){toast("Chapter deleted");o.c.pages.forEach(delAsset)}).catch(function(){toast("Delete failed")})});
+    }}));
+    w.appendChild(rise(el("div",{class:"ch",onclick:function(){animate=true;go("read-"+s.id+"-"+o.i)}},kids),k+3));
+  });
+  return w;
+}
+
+function legal(kind){
+  var D={privacy:{t:"Privacy Policy",s:[
+   ["Summary","DeadScans collects as little as possible. There are no reader accounts, no ads, no analytics, no tracking cookies and no third party scripts, fonts or embeds. You do not need to give us any personal information to read."],
+   ["What is stored on your device","The site saves a few settings in your browser’s local storage: whether continuous reading is on, your reader page width, your motion and tile preferences, and your reading history (the last chapter and page you reached in each series, and when), which powers Continue reading and the History page. It stays on your device and is never sent to us. You can remove it at any time by clearing this site’s data in your browser. The site sets no cookies and stores nothing else."],
+   ["What we do not collect","We do not collect or receive your name, email address, location, device identifiers or reading history. Your history lives only in your own browser. We do not build profiles, and we do not sell or share data, because we do not hold any."],
+   ["Hosting and technical data","This site is delivered by its hosting provider. Like any web host, the provider may process technical data such as your IP address, browser type and request times in order to deliver and secure the site. That processing is governed by the provider’s own privacy policy. We do not use this data."],
+   ["Uploaded content","Series names, descriptions, covers and chapter pages are added by site administrators and are visible to every visitor. Only the site owner’s account can add, change or remove content."],
+   ["How access is controlled","To decide whether to show upload and delete controls, the page asks the host whether the current visitor is the site owner. The answer is used on the spot to show or hide those controls. It is not saved, logged or sent anywhere else by the site."],
+   ["Security","Content is shown as plain text, never run as code. Uploads are limited to JPG, PNG, WebP, GIF and AVIF images, are checked against the real file contents and not just the file name, and can only be added, changed or deleted by the site owner, which the server enforces. The site loads no third party code. No system is perfectly secure, so if you find a problem, please tell us using the contact details below."],
+   ["Retention","Settings on your device stay until you clear them. Series, chapters and images stay until the owner deletes them, and deleting a series or chapter also removes its images."],
+   ["Do Not Track and Global Privacy Control","The site does not track visitors, so it behaves the same whether or not your browser sends a Do Not Track or Global Privacy Control signal."],
+   ["Children","DeadScans is a general reading site and does not knowingly collect personal information from anyone, including children under 13."],
+   ["Your rights","Because we hold no personal data about readers, there is normally nothing to access, correct or delete. You can erase everything the site saved on your device at any time with Clear saved data in Settings. If you are in the EU, the UK, California or another region with privacy rights and believe we hold data about you, contact us and we will respond."],
+   ["Changes","If this policy changes, the new version will be posted here with an updated date."]]},
+  terms:{t:"Terms and Copyright",s:[
+   ["Using DeadScans","The site is provided for personal reading. Do not scrape it, overload it, or try to reach administrator functions or other people’s data."],
+   ["Content and ownership","Titles, artwork and chapter pages belong to their respective creators and rights holders. Administrators must only upload material they have the right to share."],
+   ["Copyright and takedown requests","If you own a work shown here and want it removed, send a notice to the contact address below. Please include a description of the work, the link to the page on this site, your name and contact details, a statement that you are the rights holder or authorized to act for them, and a statement that the information in your notice is accurate. Valid notices are reviewed promptly and the material is removed."],
+   ["No warranty","The site is provided as is, without any guarantee of availability or accuracy, and may change or close at any time."],
+   ["Reporting security problems","If you find a security problem, please report it to the contact address instead of publishing it. While testing, do not access, change or delete data that is not yours."],
+   ["Privacy","See the Privacy Policy for how data is handled."]]}}[kind];
+  var w=el("div",{class:"legal"});
+  w.appendChild(rise(el("div",{class:"stamp",text:"LAST UPDATED "+UPDATED.toUpperCase()}),0));
+  w.appendChild(rise(el("h1",{text:D.t}),0));
+  D.s.forEach(function(x,i){w.appendChild(rise(el("h3",{text:x[0]}),i+1));w.appendChild(rise(el("p",{text:x[1]}),i+1))});
+  w.appendChild(el("h3",{text:"Contact"}));
+  w.appendChild(el("p",{text:SITE.contact?"Questions, requests and takedown notices: "+SITE.contact:"No contact address has been published yet."}));
+  if(!SITE.contact&&canAdmin)w.appendChild(el("div",{class:"warn",text:"Admin note: set SITE.contact in the page code to a real email address before going live. Only you can see this notice."}));
+  w.appendChild(el("div",{class:"row"},[el("button",{class:"ghost",text:"← Back",onclick:function(){animate=true;go("")}})]));
+  return w;
+}
+function reader(id,idx,page){
+  var s=series.find(function(x){return x.id===id}),chs=(s&&s.chapters)||[];
+  if(!chs[idx])return el("div",{class:"msg",style:"margin-top:80px",text:"Chapter not found."});
+  var w=el("div",{class:"reader"}),cur=idx,last=idx,pre=-1,lastPg=0,svT=0,moved=false,fix=null,obs=null,cbs=[],title=el("span",{class:"rt-t"}),prevB,nextB;
+  function contBtn(){var b=el("button",{class:"ghost sm",title:"Continuous reading",onclick:function(){setCont(!cont);sync()}});b.textContent="∞ "+(cont?"On":"Off");cbs.push(b);return b}
+  function sync(){cbs.forEach(function(b){if(b.isConnected)b.textContent="∞ "+(cont?"On":"Off")});armTail()}
+  function section(i){var sec=el("section",{class:"chap","data-i":i},[el("div",{class:"ctitle",text:chs[i].title})]);chs[i].pages.forEach(function(p,j){var box=el("div",{class:"pg"}),im=img(blob(p),"",null,function(){box.classList.add("ok");if(i===idx&&j<page&&fix)fix()});if(i===idx&&j<page)im.loading="eager";box.appendChild(im);sec.appendChild(box)});return sec}
+  function endBar(i){var done=i>=chs.length-1;return el("div",{class:"endbar"},[el("div",{text:done?"You are all caught up":"End of "+chs[i].title}),el("div",{class:"row"},[
+    el("button",{class:"ghost",text:"◀ Previous",disabled:i<=0?"":null,onclick:function(){animate=true;go("read-"+id+"-"+(i-1))}}),
+    el("button",{text:"Chapters",onclick:function(){animate=true;go("series-"+id)}}),
+    el("button",{class:"red",text:"Next ▶",disabled:done?"":null,onclick:function(){animate=true;go("read-"+id+"-"+(i+1))}})]),contBtn()])}
+  function armTail(){
+    if(obs){obs.disconnect();obs=null}
+    [].forEach.call(w.querySelectorAll(".sent,.endbar"),function(n){n.remove()});
+    if(cont&&last<chs.length-1){
+      var sn=el("div",{class:"sent"});w.appendChild(sn);
+      obs=new IntersectionObserver(function(en){if(en[0].isIntersecting){obs.disconnect();obs=null;sn.remove();last++;w.appendChild(section(last));armTail()}},{rootMargin:"1500px"});
+      obs.observe(sn);
+    }else w.appendChild(endBar(last));
+  }
+  function setCur(i){cur=i;title.textContent=s.name+" · "+chs[i].title;document.title=title.textContent+" · DeadScans";if(prevB)prevB.disabled=i<=0;if(nextB)nextB.disabled=i>=chs.length-1;var fe=getFull(id);if(!fe||fe.c!==i)saveProg(id,i,1);try{history.replaceState(null,"","#read-"+id+"-"+i)}catch(e){}}
+  var pill=el("div",{class:"pill hide"},[
+    prevB=el("button",{class:"ghost",text:"◀",onclick:function(){animate=true;go("read-"+id+"-"+(cur-1))}}),
+    el("button",{text:"Chapters",onclick:function(){animate=true;go("series-"+id)}}),
+    nextB=el("button",{class:"ghost",text:"▶",onclick:function(){animate=true;go("read-"+id+"-"+(cur+1))}}),contBtn()]);
+  w.appendChild(el("div",{class:"rtop"},[el("button",{class:"ghost sm",text:"←",onclick:function(){animate=true;go("series-"+id)}}),title,contBtn()]));
+  w.appendChild(section(idx));w.appendChild(pill);armTail();setCur(idx);
+  w.addEventListener("click",function(e){if(e.target.closest("button,.endbar,.rtop"))return;pill.classList.toggle("hide");pillY=window.scrollY});
+  if(page>0){fix=function(){if(moved)return;var sc=w.querySelector(".chap"),b=sc&&sc.querySelectorAll(".pg")[page-1];if(b)window.scrollTo(0,b.getBoundingClientRect().top+window.scrollY-72)};["wheel","touchstart","keydown","pointerdown"].forEach(function(ev){window.addEventListener(ev,function(){moved=true},{once:true,passive:true})});setTimeout(fix,30);setTimeout(fix,350);setTimeout(function(){moved=true},4000)}
+  onContChange=sync;keyHook=function(e){if(e.key==="ArrowRight"&&cur<chs.length-1){animate=true;go("read-"+id+"-"+(cur+1))}else if(e.key==="ArrowLeft"&&cur>0){animate=true;go("read-"+id+"-"+(cur-1))}else if(e.key==="Escape"){animate=true;go("series-"+id)}};
+  curHook=function(){
+    var secs=w.querySelectorAll(".chap"),k=cur,sec=null;
+    for(var j=0;j<secs.length;j++){if(secs[j].getBoundingClientRect().top<innerHeight*.4){k=+secs[j].dataset.i;sec=secs[j]}}
+    if(k!==cur)setCur(k);
+    var nt=Date.now();if(sec&&nt-lastPg>160){lastPg=nt;var pgs=sec.querySelectorAll(".pg"),pn=1;for(var q=0;q<pgs.length;q++){if(pgs[q].getBoundingClientRect().top<innerHeight*.4)pn=q+1;else break}clearTimeout(svT);svT=setTimeout(function(){saveProg(id,k,pn)},500)}
+    if(sec){var r=sec.getBoundingClientRect(),t=r.height-innerHeight;var pr=t>0?Math.max(0,Math.min(1,-r.top/t)):1;prog.style.width=pr*100+"%";if(pr>.7&&pre!==k+1&&chs[k+1]){pre=k+1;chs[k+1].pages.slice(0,3).forEach(function(id){var im=new Image();im.src=blob(id)})}}else prog.style.width="0";
+  };
+  return w;
+}
+
+function adminPanel(preId){
+  var box=el("div"),bar=el("i"),pb=el("div",{class:"pb"},[bar]);
+  var pName=el("input",{placeholder:"Series name",maxlength:"120"}),pDesc=el("textarea",{placeholder:"Description (optional)",rows:"3",maxlength:"1000"}),pThumb=el("input",{type:"file",accept:"image/jpeg,image/png,image/webp,image/gif,image/avif"});
+  var pType=el("select",{},TYPES.map(function(t){return el("option",{value:t,text:cap(t)})}));pType.value="manhwa";var pStat=el("select",{},STAT.map(function(t){return el("option",{value:t,text:cap(t)})}));
+  var addS=el("button",{class:"red",text:"Create series",onclick:function(){
+    if(!pName.value.trim()||!pThumb.files[0]){toast("Name and thumbnail are required");return}var bf=badFile(pThumb.files[0]);if(bf){toast(bf);return}
+    addS.disabled=true;bar.style.width="40%";
+    sniff(pThumb.files[0]).then(function(ok){if(!ok)throw new Error("The thumbnail is not a real image");return assets.upload(pThumb.files[0])}).then(function(r){var id="s"+Date.now().toString(36);return db.doc("series/"+id).set({id:id,name:pName.value.trim(),desc:pDesc.value.trim(),type:pType.value,status:pStat.value,thumb:r.id,chapters:[],updated:Date.now()})})
+    .then(function(){bar.style.width="100%";toast("Series created");pName.value="";pDesc.value="";pThumb.value=""})
+    .catch(function(e){toast("Failed: "+(e&&e.message||e))}).finally(function(){addS.disabled=false;setTimeout(function(){bar.style.width="0"},800)});
+  }});
+  var sel=el("select");series.forEach(function(s){var o=el("option",{value:s.id,text:s.name});if(s.id===preId)o.selected=true;sel.appendChild(o)});
+  var cTitle=el("input",{placeholder:"Chapter title, for example Chapter 12",maxlength:"120"}),cFiles=el("input",{type:"file",accept:"image/jpeg,image/png,image/webp,image/gif,image/avif",multiple:""});
+  var addC=el("button",{class:"red",text:"Upload chapter",onclick:function(){
+    var s=series.find(function(x){return x.id===sel.value}),files=Array.prototype.slice.call(cFiles.files).sort(nat);
+    if(!s||!cTitle.value.trim()||!files.length){toast("Pick a series, a title and page images");return}var bad=files.map(badFile).filter(Boolean)[0];if(bad){toast(bad);return}if(files.length>MAX_PAGES){toast("Maximum "+MAX_PAGES+" pages per chapter");return}
+    addC.disabled=true;uploading=true;var ids=[],i=0;
+    (function next(){
+      if(i>=files.length){
+        db.doc("series/"+s.id).set(Object.assign({},s,{chapters:(s.chapters||[]).concat([{title:cTitle.value.trim(),pages:ids}]),updated:Date.now()}))
+          .then(function(){toast("Chapter uploaded, "+ids.length+" pages");cTitle.value="";cFiles.value=""})
+          .catch(function(e){toast("Save failed: "+(e&&e.message||e))}).finally(function(){uploading=false}).finally(function(){addC.disabled=false;setTimeout(function(){bar.style.width="0"},800)});
+        return;
+      }
+      bar.style.width=(i/files.length*100)+"%";
+      sniff(files[i]).then(function(ok){if(!ok)throw new Error("not a real image");return assets.upload(files[i])}).then(function(r){ids.push(r.id);i++;next()}).catch(function(){toast("Failed on "+files[i].name);addC.disabled=false;uploading=false;ids.forEach(delAsset)});
+    })();
+  }});
+  box.appendChild(el("div",{class:"panel"},[el("h3",{text:"New series"}),pName,el("label",{text:"TYPE"}),pType,el("label",{text:"STATUS"}),pStat,pDesc,el("label",{text:"THUMBNAIL"}),pThumb,addS]));
+  if(series.length)box.appendChild(el("div",{class:"panel"},[el("h3",{text:"New chapter"}),el("label",{text:"SERIES"}),sel,cTitle,el("label",{text:"PAGES (SORTED BY FILE NAME)"}),cFiles,addC]));
+  box.appendChild(pb);return box;
+}
+
+function render(){
+  adminBtn.hidden=!canAdmin;adminBtn.textContent=showAdmin?"Close":"Upload";
+  curHook=null;keyHook=null;onContChange=null;document.body.classList.remove("reading");document.title="DeadScans";onlyType=null;
+  var y=window.scrollY;app.textContent="";
+  if(!loaded&&!LEG.test(location.hash.slice(1))){var g=el("div",{class:"grid",style:"margin-top:40px"});for(var i=0;i<8;i++)g.appendChild(el("div",{class:"sk"}));app.appendChild(g);return}
+  if(!db&&!LEG.test(location.hash.slice(1))){app.appendChild(el("div",{class:"msg",style:"margin-top:40px",text:"Sign in to claude.ai to open the library."}));return}
+  var p=location.hash.replace("#","").split("-"),node;
+  if(p[0]==="history")node=historyPage();else if(LEG.test(p[0]))node=legal(p[0]);else if(p[0]==="type"&&TYPES.indexOf(p[1])>=0){onlyType=p[1];node=home()}
+  else if(p[0]==="series"&&p[1])node=seriesPage(p[1]);
+  else if(p[0]==="read"&&p[1]&&p[2]!==undefined){node=reader(p[1],parseInt(p[2],10),parseInt(p[3],10)||0);document.body.classList.add("reading")}
+  else node=home();
+  app.appendChild(node);decorate(node);
+  if(!animate)window.scrollTo(0,y);
+}
+window.addEventListener("hashchange",function(){showAdmin=false;query="";shown=24;animate=true;window.scrollTo(0,0);var run=function(){render();animate=false};if(document.startViewTransition&&motion==="on"&&!matchMedia("(prefers-reduced-motion:reduce)").matches)document.startViewTransition(run);else run()});
+
+render();
+var assetUrls={},assetDb=null;
+function openAssetDb(){
+  return new Promise(function(resolve,reject){
+    if(!("indexedDB" in window)){reject(new Error("Browser storage is unavailable"));return}
+    var req=indexedDB.open("deadscans-assets",1);
+    req.onupgradeneeded=function(){if(!req.result.objectStoreNames.contains("files"))req.result.createObjectStore("files")};
+    req.onerror=function(){reject(req.error)};
+    req.onsuccess=function(){assetDb=req.result;resolve(assetDb)};
+  });
+}
+function id32(){
+  var b=new Uint8Array(16);crypto.getRandomValues(b);
+  return Array.from(b,function(v){return v.toString(16).padStart(2,"0")}).join("");
+}
+function svgThumb(title,type){
+  var colors={manga:["#e3001b","#780012"],manhwa:["#edb531","#8a5700"],manhua:["#25a96d","#075449"]};
+  var c=colors[type]||colors.manhwa;
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs><rect width="900" height="1200" fill="url(#g)"/><circle cx="720" cy="180" r="260" fill="#fff" opacity=".08"/><path d="M80 950L820 180" stroke="#fff" stroke-width="18" opacity=".12"/><text x="70" y="150" fill="#fff" font-family="serif" font-size="84" font-weight="800">'+title+'</text><text x="70" y="1050" fill="#fff" font-family="serif" font-size="210" opacity=".9">'+({manga:"漫",manhwa:"한",manhua:"華"})[type]+'</text></svg>';
+  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+function seedSeries(){
+  var key="ds-series-v1";
+  if(localStorage.getItem(key)){return}
+  var demo=[
+    {id:"demo-manga",name:"Red Winter",desc:"A fallen swordsman and a shrine maiden hunt cursed echoes through a snowbound city.",type:"manga",status:"ongoing",thumb:svgThumb("RED WINTER","manga"),chapters:[],updated:Date.now()},
+    {id:"demo-manhwa",name:"The Last Signal",desc:"When every phone turns silent, one forbidden frequency begins to answer.",type:"manhwa",status:"ongoing",thumb:svgThumb("LAST SIGNAL","manhwa"),chapters:[],updated:Date.now()-86400000},
+    {id:"demo-manhua",name:"Green Monastery",desc:"An apprentice monk protects a forest that remembers the future.",type:"manhua",status:"ongoing",thumb:svgThumb("GREEN MONASTERY","manhua"),chapters:[],updated:Date.now()-172800000}
+  ];
+  localStorage.setItem(key,JSON.stringify(demo));
+}
+function readFiles(){
+  var tx=assetDb.transaction("files","readonly"),store=tx.objectStore("files"),req=store.getAllKeys();
+  req.onsuccess=function(){
+    var keys=req.result||[];
+    keys.forEach(function(key){
+      var r=store.get(key);
+      r.onsuccess=function(){if(r.result instanceof Blob)assetUrls[key]=URL.createObjectURL(r.result)};
+    });
+  };
+}
+function notifySeries(){
+  var snapshot=JSON.parse(localStorage.getItem("ds-series-v1")||"[]");
+  series=snapshot.filter(function(d){return d&&d.id});
+  loaded=true;render();
+}
+assets={
+  upload:function(file){
+    return new Promise(function(resolve,reject){
+      var id=id32();
+      var tx=assetDb.transaction("files","readwrite"),store=tx.objectStore("files");
+      store.put(file,id);
+      tx.oncomplete=function(){assetUrls[id]=URL.createObjectURL(file);resolve({id:id})};
+      tx.onerror=function(){reject(tx.error)};
+    });
+  },
+  delete:function(id){
+    if(!assetDb||!id)return Promise.resolve();
+    return new Promise(function(resolve){
+      if(assetUrls[id]){URL.revokeObjectURL(assetUrls[id]);delete assetUrls[id]}
+      var tx=assetDb.transaction("files","readwrite");tx.objectStore("files").delete(id);tx.oncomplete=resolve;
+    });
+  }
+};
+db={
+  doc:function(path){
+    var id=path.replace(/^series\//,"");
+    return {set:function(data){
+      return new Promise(function(resolve){
+        var list=JSON.parse(localStorage.getItem("ds-series-v1")||"[]"),i=list.findIndex(function(s){return s.id===id});
+        if(i>=0)list[i]=data;else list.push(data);
+        localStorage.setItem("ds-series-v1",JSON.stringify(list));notifySeries();resolve();
+      });
+    },delete:function(){
+      return new Promise(function(resolve){
+        var list=JSON.parse(localStorage.getItem("ds-series-v1")||"[]").filter(function(s){return s.id!==id});
+        localStorage.setItem("ds-series-v1",JSON.stringify(list));notifySeries();resolve();
+      });
+    }};
+  },
+  collection:function(){
+    return {onSnapshot:function(next){
+      notifySeries();
+      window.addEventListener("storage",notifySeries);
+      return next({docs:(JSON.parse(localStorage.getItem("ds-series-v1")||"[]")).map(function(d){return{data:function(){return d}}})});
+    }};
+  }
+};
+seedSeries();
+openAssetDb().then(function(){
+  readFiles();
+  canAdmin=true;
+  adminBtn.hidden=false;
+  notifySeries();
+}).catch(function(){
+  loaded=true;
+  canAdmin=true;
+  adminBtn.hidden=false;
+  notifySeries();
+});
+setTimeout(function(){if(!loaded){loaded=true;render()}},10000);
+})();
+</script>
+</body>
+</html>
